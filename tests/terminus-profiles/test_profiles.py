@@ -23,7 +23,7 @@ required = {
     "read_template", "read_h12_template", "read_h13_template", "read_s6_template",
     "read_s9_template", "read_s4_template", "write_max_template", "write_exact6_template",
     "zero_template", "zero_h12_template", "zero_h18_template",
-    "zero_s6_template", "zero_s9_template", "zero_s4_template",
+    "zero_s6_template", "zero_s4_template",
 }
 for name, (size, sha) in sorted(templates.items()):
     file = SRC / "resources" / (name + ".hwx")

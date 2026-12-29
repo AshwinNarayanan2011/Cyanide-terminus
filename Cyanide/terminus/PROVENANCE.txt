@@ -15,18 +15,19 @@ Modified in Cyanide (sources/):
   iPhone 16 family has its own cap.
 - krw/krw.m: iOS 27 0x1a0-byte vm_statistics64 shim; kernelcache download
   retry with the grabber's last error; the 24A94232 -> 24A94425 image alias;
-  the S9 one-map carrier store proof and completed-load acceptance.
+  a store check for the iPhone 16 family (subtype 9) on the legacy planes.
 - krw/krw_ane_read.m, krw/krw_bulk.m: the same 0x1a0-byte shim. krw_bulk.m
   also restores both host_statistics64 output pointers before its first prime
   and verifies/repairs the primary pointer after the H18 freeze.
-- krw/krw_ane_write.m: S9 completed-load acceptance and the H12/A13 clean
-  small-value write route.
+- krw/target.m: the iPhone 16 family uses the two-map zero graph with both
+  geometries; found by dr1408 on iPhone17,3 / 24B156 (Cyanide PR #156).
+- krw/krw_ane_write.m: the H12/A13 clean small-value write route.
 - krw/krw_private.m: exact writes deliberately bypass the stable socket
   carrier, as they do in Cyanide's pre-upstream core.
 - krw/krw.h: old capability bits retained as compile-time compatibility for
   Cyanide's legacy RemoteCall overlay. Upstream krw_init no longer reports
   them.
-- krw/krw_internal.h: the S9 proof state and the shared H12 write predicate.
+- krw/krw_internal.h: the S9 store check and the shared H12 write predicate.
 - krw/target_profile.h, krw/target_profile.m: reduced to Cyanide's 108-row
   machine/build -> identifier manifest. Upstream no longer has a per-target
   kernel layout table; KRW now derives the carrier at runtime.
@@ -74,9 +75,10 @@ Added to sources/krw/ (Cyanide-owned, not from this upstream commit):
   the shared effective table that can be overlaid by rc_layout.m.
 
 Resources:
-- The resource set now matches upstream main: read_h12, read_h13, read_s6,
+- The resource set follows upstream main: read_h12, read_h13, read_s6,
   read_s9, read_template, write_exact6, write_max, zero_h12, zero_h18,
-  zero_s6, zero_s9 and zero_template.
+  zero_s6 and zero_template. Upstream's zero_s9 is left out; it never stored
+  a zero on an iPhone 16 (issues #81, #92).
 - Removed Cyanide duplicates/redundant retargeted copies:
   zero_h18_s10_template.hwx, zero_s10_template.hwx and zero_s9_h18.hwx.
 

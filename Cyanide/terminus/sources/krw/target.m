@@ -59,10 +59,6 @@ static const KRWTemplate kZeroS6 = {
     "zero_s6_template", 65536,
     "033b23a9b4f4d9cca3fd2621b0ffca87e0aa706f16e91f66a9d2d991206ff931",
 };
-static const KRWTemplate kZeroS9 = {
-    "zero_s9_template", 65536,
-    "9c04e4cff00cd8635cbf1cb25544193eb613a52d53461d7d3206fe166ff65cfe",
-};
 static const KRWTemplate kZeroS4 = {
     "zero_s4_template", 65536,
     "6c23e162d4ac06c92fb962f164aa2db35feaef1a6814e0fc3d024ea2a00fdb0a",
@@ -281,12 +277,15 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
             zero = redirectGeometry ? &kZeroRedirect : &kZeroGeneric;
             break;
         case 9:
-            // S9 has native one-map and two-map model sets. Geometry chooses
-            // the zero graph, while both read graphs use the same S9 model.
-            configured.transientZeroWrite = redirectGeometry;
-            configured.zeroMapCount = redirectGeometry ? 2 : 1;
+            // iPhone 16 family. The two-map zero graph works with both
+            // geometries: 27.0.1 has the redirect planes, 27.2 and 27.2.1 the
+            // legacy ones. The native one-map graph never stored a zero on
+            // the legacy planes. The two-map plan for them was validated on
+            // iPhone17,3 / 24B156 by dr1408 (Cyanide PR #156).
+            configured.transientZeroWrite = YES;
+            configured.zeroMapCount = 2;
             read = &kReadS9;
-            zero = redirectGeometry ? &kZeroRedirect : &kZeroS9;
+            zero = &kZeroRedirect;
             break;
         case 10:
         case 11:
