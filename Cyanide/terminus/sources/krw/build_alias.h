@@ -1,5 +1,5 @@
 //  build_alias.h
-//  iOS 27.0 phones that use their iOS 27.0.1 profile.
+//  iOS 27.0 devices that use their iOS 27.0.1 profile.
 
 #ifndef KRW_BUILD_ALIAS_H
 #define KRW_BUILD_ALIAS_H
@@ -10,7 +10,7 @@
 // iOS 27.0 (24A437) and its release candidate (24A435) carry the same
 // com.apple.kernel and ANE driver as 27.0.1 (24A446), byte for byte and at the
 // same addresses. Only unrelated drivers and metadata differ. That was checked
-// for exactly these phones, against Apple's kernelcaches, with
+// for exactly these devices, against Apple's kernelcaches, with
 // tools/terminus/compare_kernelcaches.py (see VALIDATION.md).
 //
 // Returns the build whose profile and offsets apply: 24A446 for those pairs,
@@ -27,9 +27,13 @@ static inline const char *KRWOffsetsBuild(const char *machine,
     // Apple published no 24A435 firmware for these: the iPhone 18 Pro models
     // and the A13 iPhones (iPhone 11 family and SE 2). Their 24A437
     // kernelcaches match the 24A446 kernel and ANE driver.
-    static const char *const kPhones24A437Only[] = {
+    static const char *const kDevices24A437Only[] = {
         "iPhone19,2", "iPhone19,3", "iPhone19,7",
         "iPhone12,1", "iPhone12,3", "iPhone12,5", "iPhone12,8",
+        // iPad Air 5 (iPad13,17): 24A437 and 24A446 have byte-identical
+        // com.apple.kernel and AppleH11ANEInterface images. Apple published
+        // no 24A435 firmware for this iPad.
+        "iPad13,17",
     };
     if (!machine || !build) return build;
     const int is437 = strcmp(build, "24A437") == 0;
@@ -37,9 +41,9 @@ static inline const char *KRWOffsetsBuild(const char *machine,
     for (size_t i = 0; i < sizeof(kPhones) / sizeof(kPhones[0]); ++i) {
         if (strcmp(machine, kPhones[i]) == 0) return "24A446";
     }
-    for (size_t i = 0; is437 && i < sizeof(kPhones24A437Only) /
-                                    sizeof(kPhones24A437Only[0]); ++i) {
-        if (strcmp(machine, kPhones24A437Only[i]) == 0) return "24A446";
+    for (size_t i = 0; is437 && i < sizeof(kDevices24A437Only) /
+                                    sizeof(kDevices24A437Only[0]); ++i) {
+        if (strcmp(machine, kDevices24A437Only[i]) == 0) return "24A446";
     }
     return build;
 }

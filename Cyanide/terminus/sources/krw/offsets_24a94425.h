@@ -440,7 +440,7 @@ static inline int KRWDuoSystemValueEquals(const char *name,
     return strcmp(value, expected) == 0;
 }
 
-// Like comparing kern.osversion, but iOS 27.0 phones whose kernel is identical
+// Like comparing kern.osversion, but iOS 27.0 devices whose kernel is identical
 // to 27.0.1 also match "24A446".
 static inline int KRWDuoOffsetsBuildEquals(const char *expected)
 {
@@ -705,7 +705,7 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
                    KRWDuoOffsetsBuildEquals("24A446")) {
             target = KRWDuoRemoteCallTarget24A446A13_8;
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPad13,17") &&
-                   KRWDuoSystemValueEquals("kern.osversion", "24A446")) {
+                   KRWDuoOffsetsBuildEquals("24A446")) {
             target = KRWDuoRemoteCallTarget24A446M1;
         } else {
             target = KRWDuoRemoteCallTargetUnsupported;
@@ -2872,10 +2872,11 @@ KRWDuoRemoteCallOffsetsForCurrentTarget(void)
         });
         return &offsets;
     }
-    /* iPad Air 5 (iPad13,17, M1 / T8103, 24A446). Every field below was
-     * checked in the 24A446 iPad13,16_17 kernelcache. The M1 path uses the
-     * old validated layout; its TRO stack is covered by the 42-bit
-     * signature search. */
+    /* iPad Air 5 (iPad13,17, M1 / T8103, 24A446 and 24A437). Every field
+     * below was checked in the 24A446 iPad13,16_17 kernelcache. The 24A437
+     * kernel and AppleH11ANEInterface are byte-identical, so KRWOffsetsBuild
+     * aliases iPadOS 27.0 to this row. The M1 path uses the old validated
+     * layout; its TRO stack is covered by the 42-bit signature search. */
     if (target == KRWDuoRemoteCallTarget24A446M1) {
         static dispatch_once_t once;
         static KRWDuoRemoteCallOffsets offsets;

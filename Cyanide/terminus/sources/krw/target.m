@@ -1,4 +1,5 @@
 #import "target.h"
+#import "build_alias.h"
 
 #import <dlfcn.h>
 #import <objc/message.h>
@@ -88,7 +89,7 @@ static BOOL KRWIsIPadAir5M1(void) {
         return NO;
     }
     return strcmp(machine, "iPad13,17") == 0 &&
-        strcmp(build, "24A446") == 0;
+        strcmp(KRWOffsetsBuild(machine, build), "24A446") == 0;
 }
 
 static void KRWUseTemplates(KRWTarget *target,

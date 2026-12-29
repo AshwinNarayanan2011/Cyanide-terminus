@@ -87,8 +87,12 @@ CASES += [(m, b, "27.0", f,
 KEYS = dict(t_tro="off_thread_t_tro", ctid="off_thread_ctid", ast="off_thread_ast", threads="off_thread_task_threads_next",
             code="off_thread_mach_exc_info_code", guard="off_task_task_exc_guard", cpu="off_thread_machine_cpu_data", name="off_proc_p_name",
             rop="off_thread_machine_rop_pid", jop="off_thread_machine_jop_pid")
-# The iPad Air 5 uses the M1 layout and the new-core Duo session.
-IPAD = ("iPad13,17", "24A446", "27.0.1", "0x1B588BB3")
+# The iPad Air 5 uses the M1 layout and the new-core Duo session. iPadOS 27.0
+# (24A437) shares the same kernel and AppleH11ANEInterface images as 24A446.
+IPADS = [
+    ("iPad13,17", "24A446", "27.0.1", "0x1B588BB3"),
+    ("iPad13,17", "24A437", "27.0", "0x1B588BB3"),
+]
 bad = 0
 with tempfile.TemporaryDirectory() as tmp:
     src = (KEX / "terminus_backend.m").read_text()
@@ -142,14 +146,15 @@ with tempfile.TemporaryDirectory() as tmp:
         "off_vm_map_hdr": 0, "off_vm_map_header_nentries": 0x28,
         "off_vm_map_entry_vme_object_or_delta": 0x28,
     }
-    for args, label in (([], "normal launch: M1 offsets"),
-                        (["-TerminusSelfTest", "YES"],
-                         "self-test launch: M1 offsets")):
-        out = subprocess.run([exe, *IPAD, *args], check=True, capture_output=True, text=True).stdout
-        got = {k: int(v, 16) for k, v in re.findall(r"^(\w+)=(0x\w+)$", out, re.M)}
-        wrong = [k for k, v in M1_WANT.items() if got.get(k) != v]
-        ok = not wrong
-        why = label if ok else "wrong: " + ", ".join(wrong)
-        bad += not ok
-        print("ok  " if ok else "FAIL", "iPad13,17 24A446", why)
+    for ipad in IPADS:
+        for args, label in (([], "normal launch: M1 offsets"),
+                            (["-TerminusSelfTest", "YES"],
+                             "self-test launch: M1 offsets")):
+            out = subprocess.run([exe, *ipad, *args], check=True, capture_output=True, text=True).stdout
+            got = {k: int(v, 16) for k, v in re.findall(r"^(\w+)=(0x\w+)$", out, re.M)}
+            wrong = [k for k, v in M1_WANT.items() if got.get(k) != v]
+            ok = not wrong
+            why = label if ok else "wrong: " + ", ".join(wrong)
+            bad += not ok
+            print("ok  " if ok else "FAIL", f"iPad13,17 {ipad[1]}", why)
 sys.exit(bool(bad))
