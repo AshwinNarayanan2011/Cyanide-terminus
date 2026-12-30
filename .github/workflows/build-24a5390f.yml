@@ -9,7 +9,9 @@ on:
 jobs:
   build:
     name: Build unsigned IPA (macOS)
-    runs-on: macos-latest
+    # Intel runner: arm64 macos-latest has long capacity queues; the project
+    # builds with Xcode 26.6 and cross-compiles arm64e.
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -17,7 +19,7 @@ jobs:
       - name: Set up Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '26.6'
 
       - name: Show Xcode version
         run: xcodebuild -version
@@ -38,10 +40,15 @@ jobs:
 
   macos-checks:
     name: Run macOS layout and profile checks
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6'
 
       - name: Run checks
         run: |
