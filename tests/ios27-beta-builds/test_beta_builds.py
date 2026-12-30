@@ -3,7 +3,8 @@
 import pathlib, subprocess, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CY = ROOT / "Cyanide"
-CASES = [("iPhone18,3", "24A5390f", 1), ("iPhone19,3", "24B5099f", 1), ("iPhone12,8", "24A5355q", 1),
+CASES = [("iPhone18,3", "24A5390f", 1), ("iPhone14,6", "24A5390f", 1),
+         ("iPhone19,3", "24B5099f", 1), ("iPhone12,8", "24A5355q", 1),
          ("iPhone18,3", "24C5037i", 0), ("iPhone18,3", "24A446", 0), ("iPhone19,4", "24A94425", 0),
          ("iPhone19,4", "24B91034", 0), ("iPhone19,2", "24A8428", 0), ("iPhone19,7", "24A427", 0),
          ("iPhone11,8", "24A5390f", 0), ("iPhone20,1", "24A5390f", 0), ("iPad16,1", "24A5390f", 0),

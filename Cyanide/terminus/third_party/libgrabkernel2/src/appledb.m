@@ -238,6 +238,9 @@ static NSString *getFirmwareURLForPinnedBuild(NSString *osStr, NSString *build,
     } else if ([build isEqualToString:@"24A437"] &&
                [modelIdentifier isEqualToString:@"iPhone13,1"]) {
         url = @"https://updates.cdn-apple.com/2026FallFCS/fd5697d0-e809-40f4-85b7-31c2efab25c1/iPhone13,1_27.0_24A437_Restore.ipsw";
+    } else if ([build isEqualToString:@"24A5390f"] &&
+               [modelIdentifier isEqualToString:@"iPhone14,6"]) {
+        url = @"https://updates.cdn-apple.com/2026SpringSeed/fullrestores/140-58479/DDFF3F14-E1E5-43CF-AD32-ECF8B2B34B23/iPhone14,6_27.0_24A5390f_Restore.ipsw";
     }
     if (url && isOTA) *isOTA = false;
     return url;

@@ -125,7 +125,8 @@ with tempfile.TemporaryDirectory() as tmp:
         print("ok  " if ok else "FAIL", machine, build, why)
     # iOS betas: kernel access and file tools only, with the right address
     # window and the process fields of iOS 27. 27.3 betas and iPads stay out.
-    for machine, build, ios, wide in (("iPhone12,1", "24A5390f", "27.0", 0), ("iPhone15,3", "24B5089g", "27.2", 0),
+    for machine, build, ios, wide in (("iPhone12,1", "24A5390f", "27.0", 0), ("iPhone14,6", "24A5390f", "27.0", 0),
+                                      ("iPhone15,3", "24B5089g", "27.2", 0),
                                       ("iPhone17,2", "24A5380h", "27.0", 0), ("iPhone18,3", "24A5390f", "27.0", 1),
                                       ("iPhone19,3", "24B5099f", "27.2", 1)):
         out = subprocess.run([exe, machine, build, ios, NEW], check=True, capture_output=True, text=True).stdout

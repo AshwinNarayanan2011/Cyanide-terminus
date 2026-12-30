@@ -33,6 +33,14 @@ IOS27_RANGE = re.compile(r"^24(?:A5|B5)\d{3}[a-z]$|^24A43[57]$|^24A446$|^24A9\d{
 VERSION = {"24A435": "27.0 RC", "24A437": "27.0", "24A446": "27.0.1", "24B115": "27.1",
            "24A94232": "27.1", "24A94425": "27.1", "24B119": "27.2",
            "24B156": "27.2.1", "24B91034": "27.2.1"}
+# Beta builds: 27.0 beta 1-8 and 27.2 beta 1-4. A device reports the plain
+# version in kern.osproductversion, so that is what the OS gate is given.
+BETA_VERSION = {"24A5355q": "27.0", "24A5370h": "27.0", "24A5380h": "27.0",
+                "24A5390f": "27.0", "24A5408d": "27.0", "24A5418b": "27.0",
+                "24A5424a": "27.0", "24A5430a": "27.0",
+                "24B5084k": "27.2", "24B5089g": "27.2", "24B5099f": "27.2",
+                "24B5110a": "27.2"}
+VERSION.update(BETA_VERSION)
 CPU_FAMILY = {"A13": "0x1B588BB3", "A14": "0x1B588BB3", "A15": "0x1B588BB3",
               "A16": "0x1B588BB3", "A17 Pro": "0x1B588BB3", "A18": "0x1B588BB3",
               "A18 Pro": "0x1B588BB3", "A19": "0x1B588BB3", "A19 Pro": "0x1B588BB3",
@@ -103,10 +111,14 @@ def build_harness(tmp):
     return exe
 
 
+def gate_version(build):
+    """The numeric kern.osproductversion the OS gate parses for this build."""
+    return VERSION.get(build, "27.0").split()[0]
+
+
 def admitted(exe, r):
     """True when terminus_backend.m admits the pair (allowlist or beta)."""
-    ios = (VERSION.get(r["build"])
-           or (f"27.{r['build'][5]}" if r["build"][:5] in ("24A53", "24B50") else "27.0"))
+    ios = gate_version(r["build"])
     out = subprocess.run([exe, r["machine"], r["build"], ios,
                           CPU_FAMILY.get(r["chip"], "0x1B588BB3")],
                          check=True, capture_output=True, text=True).stdout

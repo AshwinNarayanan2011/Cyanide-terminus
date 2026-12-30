@@ -99,4 +99,12 @@ print("ok  " if ok else "FAIL", f"{len(final_profiles)} non-beta profiles appear
 if not ok:
     print("missing", missing[:10], "matrix rows", len(matrix_pairs))
 bad += not ok
+
+# Beta builds are admitted as file-tools-only; the matrix must not call them
+# blocked for lack of a profile (they have one), and SE 3 on 24A5390f is listed.
+ok = "Blocked: beta without profile" not in matrix and any(
+    line.startswith("| `24A5390f` | Beta: file tools |") and "iPhone SE (3rd generation)" in line
+    for line in matrix.splitlines())
+print("ok  " if ok else "FAIL", "24A5390f beta is listed as beta file tools, including iPhone SE 3")
+bad += not ok
 sys.exit(bool(bad))

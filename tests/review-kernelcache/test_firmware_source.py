@@ -21,6 +21,7 @@ def main():
     appledb = (SRC / "appledb.m").read_text()
     assert 'for (NSString *wantedType in @[@"ipsw", @"ota"])' in appledb
     assert 'https://updates.cdn-apple.com/2026FallFCS/59ffd938-75b6-41e5-af04-f4295ee8aeb3/iPhone17,1_27.0.1_24A446_Restore.ipsw' in appledb
+    assert 'https://updates.cdn-apple.com/2026SpringSeed/fullrestores/140-58479/DDFF3F14-E1E5-43CF-AD32-ECF8B2B34B23/iPhone14,6_27.0_24A5390f_Restore.ipsw' in appledb
     assert 'getFirmwareURLForPinnedBuild' in appledb
 
     partial = PARTIAL.read_text()
@@ -60,6 +61,13 @@ int main(void) {
         if (![pin containsString:@"iPhone17,1_27.0.1_24A446_Restore.ipsw"] || pinOTA) {
             fprintf(stderr, "iPhone17,1 pin missing\n");
             return 3;
+        }
+
+        bool betaPinOTA = true;
+        NSString *betaPin = getFirmwareURLForPinnedBuild(@"iOS", @"24A5390f", @"iPhone14,6", &betaPinOTA);
+        if (![betaPin containsString:@"iPhone14,6_27.0_24A5390f_Restore.ipsw"] || betaPinOTA) {
+            fprintf(stderr, "iPhone14,6 24A5390f pin missing\n");
+            return 4;
         }
         puts("firmware restore preference and pins: PASS");
     }
