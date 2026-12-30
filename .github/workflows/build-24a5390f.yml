@@ -1,0 +1,58 @@
+name: Build Cyanide for iPhone SE 3 (24A5390f)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - iphone14-6-24a5390f-beta4
+
+jobs:
+  build:
+    name: Build unsigned IPA (macOS)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Make build scripts executable
+        run: chmod +x ./build.sh ./scripts/*.sh
+
+      - name: Build unsigned Release IPA (arm64e)
+        run: ./build.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cyanide-24A5390f-unsigned
+          path: build/Cyanide-*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-checks:
+    name: Run macOS layout and profile checks
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run checks
+        run: |
+          status=0
+          for t in \
+            tests/ios27-beta-builds/test_beta_builds.py \
+            tests/ios27-layouts/test_layouts.py \
+            tests/terminus-triage/test_triage.py \
+            tests/terminus-profiles/test_profiles.py \
+            tests/allowlist-rows/test_allowlist_rows.py; do
+            echo "=== $t"
+            python3 "$t" || status=1
+          done
+          exit $status
