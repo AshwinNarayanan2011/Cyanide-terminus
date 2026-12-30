@@ -7,6 +7,7 @@ The Terminus backend in Cyanide is gated by exact machine/build rows in
 | --- | --- | --- | --- |
 | iPhone 11 / 11 Pro / 11 Pro Max / SE (2nd gen) | 27.2.1 | `24B156` | iPhone 11 Pro: Terminus KRW, kernel-header read, bulk session, and fast SpringBoard lookup validated. RemoteCall init is being ported to the Terminus H12 max/exact carriers; the latest build is awaiting a clean on-device run. `iPhone12,1` / `iPhone12,8` use the same A13 offsets and have allproc anchors, but have not been run in Cyanide. |
 | iPhone 17 Pro Max (`iPhone18,2`) | 27.0.1 | `24A446` | Candidate, not yet runtime-validated in Cyanide |
+| iPhone SE (3rd generation, `iPhone14,6`) | 27.0 beta 4 | `24A5390f` | Candidate with exact kernelcache globals (`allproc=0xfffffff00adc8780`, `pid_hash_descriptor=0xfffffff00ae0a448`, `kernproc=0xfffffff007c51ff0`) and an exact A15 RemoteCall target. A user reports RemoteCall and tweaks work on this pair with `Ping-2o/lara-f2`; not yet runtime-validated in Cyanide. |
 
 ## Build
 

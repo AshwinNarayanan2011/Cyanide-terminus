@@ -147,6 +147,7 @@ static BOOL RCIsOldKernelVALayout(void) {
         target == KRWDuoRemoteCallTarget24A446H13Phone13_3 ||
         target == KRWDuoRemoteCallTarget24A446Phone15 ||
         target == KRWDuoRemoteCallTarget24A446Phone14Pro ||
+        target == KRWDuoRemoteCallTarget24A5390fA15 ||
         target == KRWDuoRemoteCallTarget24B156A17 ||
         target == KRWDuoRemoteCallTarget24B5089gA18Pro ||
         target == KRWDuoRemoteCallTarget24B156A13;
@@ -924,7 +925,8 @@ static void RCDeriveProcTaskOffset(uint64_t proc) {
          target != KRWDuoRemoteCallTarget24A446H18Phone14 &&
          target != KRWDuoRemoteCallTarget24A446Phone15 &&
          target != KRWDuoRemoteCallTarget24A446Phone14Pro &&
-         target != KRWDuoRemoteCallTarget24A446H13Phone13_3) ||
+         target != KRWDuoRemoteCallTarget24A446H13Phone13_3 &&
+         target != KRWDuoRemoteCallTarget24A5390fA15) ||
         TerminusResolvedProcTaskOffset != 0 || !RCIsKernelPointer(proc)) {
         return;
     }

@@ -71,6 +71,10 @@
       "allproc": "0xfffffff00b870500",
       "source": "Runtime-validated on iPhone17,2 / iOS 27.2 beta 2 (24B5089g), kernelcache sha256 9fc96c31bd1f775ac894601a68f78817135289642c19626c3eabb80a5d2ffbc5 (Issue #216 / trouplei@3d0df6f)"
     },
+    "iphone14,6-24A5390f": {
+      "allproc": "0xfffffff00adc8780",
+      "source": "Ping-2o/ios-offsets-db data/offsets.db allproc row for the exact iPhone14,6 / iOS 27.0 beta 4 (24A5390f) kernelcache, sha256 c4271683d8a4dcecbaa7a734f7fa5f5246aacf622ecc1f4dc4caae1feb13cbd7; user reports RemoteCall/tweaks work with Ping-2o/lara-f2, not yet run with Cyanide"
+    },
     "iphone15,4-24A446": {
       "allproc": "0xfffffff00af58180",
       "source": "Terminus PR #51 on the exact iPhone15,4 27.0.1 24A446 kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2"

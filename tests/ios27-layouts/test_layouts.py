@@ -64,6 +64,7 @@ CASES = [("iPhone12,1", "24B156", "27.2.1", LIGHTNING, A13), ("iPhone12,3", "24B
          ("iPhone16,1", "24B119", "27.2", NEW, A17), ("iPhone16,2", "24B119", "27.2", NEW, A17),
          ("iPhone17,1", "24B119", "27.2", NEW, A18), ("iPhone17,2", "24B119", "27.2", NEW, A18),
          ("iPhone17,2", "24B5089g", "27.2", NEW, A18),
+         ("iPhone14,6", "24A5390f", "27.0", NEW, A15),
          ("iPhone17,3", "24B119", "27.2", NEW, A18), ("iPhone17,4", "24B119", "27.2", NEW, A18),
          ("iPhone17,5", "24B119", "27.2", NEW, A18),
          ("iPhone18,1", "24B119", "27.2", NEW, A19), ("iPhone18,2", "24B119", "27.2", NEW, A19),
@@ -125,7 +126,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print("ok  " if ok else "FAIL", machine, build, why)
     # iOS betas: kernel access and file tools only, with the right address
     # window and the process fields of iOS 27. 27.3 betas and iPads stay out.
-    for machine, build, ios, wide in (("iPhone12,1", "24A5390f", "27.0", 0), ("iPhone14,6", "24A5390f", "27.0", 0),
+    for machine, build, ios, wide in (("iPhone12,1", "24A5390f", "27.0", 0),
                                       ("iPhone15,3", "24B5089g", "27.2", 0),
                                       ("iPhone17,2", "24A5380h", "27.0", 0), ("iPhone18,3", "24A5390f", "27.0", 1),
                                       ("iPhone19,3", "24B5099f", "27.2", 1)):

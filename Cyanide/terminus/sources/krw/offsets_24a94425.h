@@ -395,6 +395,7 @@ typedef enum {
     KRWDuoRemoteCallTarget24A446H18Phone14,
     KRWDuoRemoteCallTarget24A446H18Phone14_7,
     KRWDuoRemoteCallTarget24A446H18Phone14_6,
+    KRWDuoRemoteCallTarget24A5390fA15,
     KRWDuoRemoteCallTarget24A446H13Phone13_3,
     KRWDuoRemoteCallTarget24A446A13,
     KRWDuoRemoteCallTarget24A446A13Pro,
@@ -589,6 +590,11 @@ static inline KRWDuoRemoteCallTarget KRWDuoRemoteCallCurrentTarget(void)
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone14,6") &&
                    KRWDuoOffsetsBuildEquals("24A446")) {
             target = KRWDuoRemoteCallTarget24A446H18Phone14_6;
+        /* iPhone SE 3 (iPhone14,6 / 27.0 beta 4 24A5390f): exact globals from
+         * the 24A5390f kernelcache; same A15 layout as the 24A446 row. */
+        } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone14,6") &&
+                   KRWDuoSystemValueEquals("kern.osversion", "24A5390f")) {
+            target = KRWDuoRemoteCallTarget24A5390fA15;
         } else if (KRWDuoSystemValueEquals("hw.machine", "iPhone12,1") &&
                    KRWDuoOffsetsBuildEquals("24A446")) {
             target = KRWDuoRemoteCallTarget24A446A13;
@@ -1599,6 +1605,48 @@ KRWDuoRemoteCallOffsetsForCurrentTarget(void)
             offsets = kKRWDuoRemoteCallOffsets24A94425;
             offsets.allproc = 0;
             offsets.pid_hash_descriptor = UINT64_C(0xfffffff00adfc1f8);
+            offsets.platform_task_policy = 0;
+            offsets.proc_pid_hash_link = 0xa0;
+            offsets.proc_pid = 0x60;
+            offsets.proc_name = 0x55c;
+            offsets.proc_task = 0;
+            offsets.task_itk_space = 0x310;
+            offsets.thread_control_port = 0x448;
+            offsets.thread_t_tro = 0x410;
+            offsets.thread_task_threads = 0x400;
+            offsets.thread_mutex_lck_mtx_data = 0x438;
+            offsets.thread_rop_pid = 0x1c8;
+            offsets.thread_jop_pid = 0x1d0;
+            offsets.thread_ctid = 0x4e8;
+            offsets.thread_ipc_active = 0x42b;
+            offsets.thread_ast = 0x42c;
+            offsets.thread_size = 0x5d0;
+            offsets.thread_zone_element_size = 0x7d0;
+            offsets.thread_mach_exc_os_reason = 0x3b0;
+            offsets.thread_mach_exc_type = 0x3b4;
+            offsets.thread_mach_exc_code = 0x3b8;
+            offsets.thread_mach_exc_subcode = 0x3c0;
+            if (TerminusResolvedAllproc) offsets.allproc = TerminusResolvedAllproc;
+            if (TerminusResolvedPidHashDescriptor) offsets.pid_hash_descriptor = TerminusResolvedPidHashDescriptor;
+            if (TerminusResolvedPlatformTaskPolicy) offsets.platform_task_policy = TerminusResolvedPlatformTaskPolicy;
+        });
+        if (TerminusResolvedProcTaskOffset) offsets.proc_task = TerminusResolvedProcTaskOffset;
+        if (TerminusResolvedThreadTROOffset) offsets.thread_t_tro = TerminusResolvedThreadTROOffset;
+        if (TerminusResolvedThreadROTaskOffset) offsets.thread_ro_task = TerminusResolvedThreadROTaskOffset;
+        return &offsets;
+    }
+
+    /* iPhone SE 3 (iPhone14,6 / 27.0 beta 4 24A5390f) — exact globals from the
+     * 24A5390f kernelcache (decoded sha256 c4271683...) and the same A15
+     * layout as the 24A446 iPhone14,6 row. A user reports RemoteCall/tweaks
+     * working with Ping-2o/lara-f2 on this pair; Cyanide has not run it. */
+    if (target == KRWDuoRemoteCallTarget24A5390fA15) {
+        static dispatch_once_t once;
+        static KRWDuoRemoteCallOffsets offsets;
+        dispatch_once(&once, ^{
+            offsets = kKRWDuoRemoteCallOffsets24A94425;
+            offsets.allproc = UINT64_C(0xfffffff00adc8780);
+            offsets.pid_hash_descriptor = UINT64_C(0xfffffff00ae0a448);
             offsets.platform_task_policy = 0;
             offsets.proc_pid_hash_link = 0xa0;
             offsets.proc_pid = 0x60;
