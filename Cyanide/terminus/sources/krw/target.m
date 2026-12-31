@@ -84,6 +84,25 @@ static BOOL KRWIsIPadAir5M1(void) {
         strcmp(KRWOffsetsBuild(machine, build), "24A446") == 0;
 }
 
+/* iPhone SE 3 (iPhone14,6) on iOS 27.0 beta 4 (24A5390f). The two-map
+ * zero_h18 carrier is rejected at program load on this beta build (ANE code 6,
+ * 0x10004), the same failure documented for 24A5390f in Cyanide PR #357. Use
+ * the generic one-map zero carrier and accept a completed load. lara-f2's
+ * signed profile for this device also binds a one-map zero carrier
+ * (zero_s5_template, zero_map_count 1). */
+static BOOL KRWIsIPhone14_6Beta(void) {
+    char machine[32] = {0};
+    char build[32] = {0};
+    size_t machineSize = sizeof(machine);
+    size_t buildSize = sizeof(build);
+    if (sysctlbyname("hw.machine", machine, &machineSize, NULL, 0) != 0 ||
+        sysctlbyname("kern.osversion", build, &buildSize, NULL, 0) != 0) {
+        return NO;
+    }
+    return strcmp(machine, "iPhone14,6") == 0 &&
+        strcmp(build, "24A5390f") == 0;
+}
+
 static void KRWUseTemplates(KRWTarget *target,
                             const KRWTemplate *read,
                             const KRWTemplate *zero) {
@@ -254,6 +273,14 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
             configured.transientZeroWrite = redirectGeometry;
             configured.zeroMapCount = 2;
             zero = &kZeroRedirect;
+            if (redirectGeometry && KRWIsIPhone14_6Beta()) {
+                // 24A5390f rejects the two-map zero_h18 carrier at program
+                // load. The generic one-map zero carrier loads on this build;
+                // accept its completed load and give stores time to settle.
+                configured.zeroMapCount = 1;
+                configured.acceptsCompletedLoad = YES;
+                zero = &kZeroGeneric;
+            }
             break;
         case 6:
             configured.transientZeroWrite = YES;

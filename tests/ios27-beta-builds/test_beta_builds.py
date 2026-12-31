@@ -65,4 +65,27 @@ kaslr = (CY / "terminus/sources/kaslr/kernel_layout.c").read_text()
 assert "instruction == 0xd503245fu || instruction == 0xd503237fu" in kaslr
 assert "KRWIsFunctionStartWord(KRWCodeWord(code, offset))" in kaslr
 assert "KRWCodeWord(code, offset) == 0xd503245fu) break" not in kaslr
+# iPhone SE 3 on 24A5390f rejects the two-map zero_h18 carrier (ANE code 6,
+# 0x10004). Use the generic one-map carrier with completed-load acceptance,
+# settling, zero-load retries/drain, and exact pre-prime restore (PR #357
+# behavior adapted to subtype 5).
+target = (CY / "terminus/sources/krw/target.m").read_text()
+assert "static BOOL KRWIsIPhone14_6Beta(void) {" in target
+assert 'strcmp(machine, "iPhone14,6") == 0 &&\n        strcmp(build, "24A5390f") == 0' in target
+assert "if (redirectGeometry && KRWIsIPhone14_6Beta()) {" in target
+assert "configured.zeroMapCount = 1;\n                configured.acceptsCompletedLoad = YES;\n                zero = &kZeroGeneric;" in target
+write = (CY / "terminus/sources/krw/krw_ane_write.m").read_text()
+assert "(_target.zeroMapCount == 2 ||\n        _target.acceptsCompletedLoad)" in write
+assert write.count("if (_target.zeroMapCount == 2 || _target.acceptsCompletedLoad) {") == 2
+bulk = (CY / "terminus/sources/krw/krw_bulk.m").read_text()
+assert "[self write64ExactAtAddress:control + 0x18" in bulk
+assert "[self write64ExactAtAddress:ackControl + 0x18" in bulk
+assert "ackRestored && (_target.zeroMapCount == 2 ||\n                _target.acceptsCompletedLoad)" in bulk
+transport = (CY / "terminus/sources/krw/transport.m").read_text()
+assert transport.count("operation == KRWModelOperationZero\n        ? KRWLoadRetryLimit * 4 : KRWLoadRetryLimit") == 1
+assert transport.count("operation == KRWModelOperationZero\n                    ? KRWLoadRetryLimit * 4 : KRWLoadRetryLimit") == 1
+assert "stopAfterObservedRead ||\n            operation == KRWModelOperationZero" in transport
+assert "error:stopAfterObservedRead\n                                             ? error : nil" in transport
+profile = (ROOT / "tools/terminus/device_profiles/iphone14,6-24a5390f.json").read_text()
+assert '"runtime_validated": false' in profile
 print("ios beta builds ok")
