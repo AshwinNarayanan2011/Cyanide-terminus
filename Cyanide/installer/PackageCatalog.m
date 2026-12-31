@@ -136,6 +136,7 @@ static const NSInteger kSecCarPlay          = SectionCarPlay;
 static const NSInteger kSecSwitcherAutoClose = SectionSwitcherAutoClose;
 static const NSInteger kSecCarrierAlias     = SectionCarrierAlias;
 static const NSInteger kSecCylinder         = SectionCylinder;
+static const NSInteger kSecMotion           = SectionMotion;
 
 + (NSArray<Package *> *)allPackages
 {
@@ -427,6 +428,19 @@ static const NSInteger kSecCylinder         = SectionCylinder;
                                           isNew:YES];
         cylinder.settingsSection = kSecCylinder;
 
+        Package *motion = [[Package alloc] initWithIdentifier:@"com.darksword.motion"
+                                           name:@"Motion"
+                               shortDescription:@"Continuous animated Home Screen icons"
+                                longDescription:@"A native 64-bit reimplementation of the 2012 Cydia tweak Motion by Johnny Corbett and Joel Einbinder. Home screen icons move continuously with rotation, scaling, skew, flip, jump, transparency, and vertical or horizontal waves. Choose any combination in Motion's settings; turn Simultaneous on to play the selected animations together on every icon, or leave it off to cycle them across the grid.\n\nThe animations are worked out once for your own icons and then played by SpringBoard itself as Core Animation keyframes, so nothing of ours runs in SpringBoard. New icons and pages get the animations too.\n\nKeep Cyanide open and the screen on until the run finishes. Applied in memory: a respring undoes it until the next Cyanide run."
+                                        version:@"1.0"
+                                         author:@"vishalvinjapuri"
+                                       category:@"SpringBoard"
+                                     symbolName:@"waveform.path.ecg"
+                                           kind:PackageInstallKindToggle
+                                     enabledKey:kSettingsMotionEnabled
+                                          isNew:YES];
+        motion.settingsSection = kSecMotion;
+
         Package *quickLoader = [[Package alloc] initWithIdentifier:@"com.darksword.quickloader"
                                            name:@"QuickLoader"
                                shortDescription:@"Executes custom .js code"
@@ -612,6 +626,7 @@ static const NSInteger kSecCylinder         = SectionCylinder;
             lockedPreviews,
             carrierAlias,
             cylinder,
+            motion,
             autoClose,
             carPlayWithoutSiri,
             quickLoader,

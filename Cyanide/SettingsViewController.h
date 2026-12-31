@@ -49,6 +49,7 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionLiquidGlass,
     SectionCarrierAlias,
     SectionCylinder,
+    SectionMotion,
     SectionCount,
 };
 
@@ -154,6 +155,16 @@ extern NSString * const kSettingsCarrierAliasEnabled;
 extern NSString * const kSettingsCarrierAliasRules;
 extern NSString * const kSettingsCylinderEnabled;
 extern NSString * const kSettingsCylinderEffect;
+extern NSString * const kSettingsMotionEnabled;
+extern NSString * const kSettingsMotionRotation;
+extern NSString * const kSettingsMotionScaling;
+extern NSString * const kSettingsMotionSkew;
+extern NSString * const kSettingsMotionFlip;
+extern NSString * const kSettingsMotionJump;
+extern NSString * const kSettingsMotionTransparency;
+extern NSString * const kSettingsMotionVerticalWave;
+extern NSString * const kSettingsMotionHorizontalWave;
+extern NSString * const kSettingsMotionSimultaneous;
 extern NSString * const kSettingsSwitcherAutoCloseBundles;
 // Launch Options: Installer toggles apply at once when kernel access is saved.
 extern NSString * const kSettingsInstallRightAway;

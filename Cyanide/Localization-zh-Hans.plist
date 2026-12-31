@@ -7304,6 +7304,26 @@ Set the names in the tweak's settings. The first run finds your carriers, or typ
 		<string>选择效果…</string>
 		<key>Cylinder</key>
 		<string>Cylinder</string>
+		<key>Rotation</key>
+		<string>旋转</string>
+		<key>Scaling</key>
+		<string>缩放</string>
+		<key>Skew</key>
+		<string>倾斜</string>
+		<key>Flip</key>
+		<string>翻转</string>
+		<key>Jump</key>
+		<string>跳跃</string>
+		<key>Transparency</key>
+		<string>透明度</string>
+		<key>Vertical Wave</key>
+		<string>垂直波浪</string>
+		<key>Horizontal Wave</key>
+		<string>水平波浪</string>
+		<key>Simultaneous</key>
+		<string>同时播放</string>
+		<key>Motion</key>
+		<string>Motion</string>
 	</dict>
 </dict>
 </plist>

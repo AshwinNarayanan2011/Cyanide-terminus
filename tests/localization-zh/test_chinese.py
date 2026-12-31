@@ -22,7 +22,7 @@ CHINESE = re.compile(r"[\u3400-\u9fff]")
 UNTRANSLATED = {
     "Cylinder", "120 Hz ProMotion", "@_kolbicz", "App Store Apps", "Apple Pencil", "Apps", "Axon Lite",
     "Dynamic Stage Lite", "EDR", "FastLockX Lite", "Game Center", "GitHub", "Gravity Lite",
-    "IPsec VPN", "Lara", "Liquid Glass", "LiveWP", "MobileGestalt", "NSBar", "NiceBar Lite",
+    "IPsec VPN", "Lara", "Liquid Glass", "LiveWP", "Motion", "MobileGestalt", "NSBar", "NiceBar Lite",
     "Powercuff", "QuickLoader", "RemoteCall API", "RepoTweaks", "SBCustomizer", "SnowBoard Lite",
     "StatBar", "The remote_objc API", "Twitter", "iPadOS",
 }

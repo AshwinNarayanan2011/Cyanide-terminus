@@ -66,6 +66,7 @@
 #import "tweaks/switcher_autoclose.h"
 #import "tweaks/carrier_alias.h"
 #import "tweaks/cylinder.h"
+#import "tweaks/motion.h"
 #import "CarrierAliasViewController.h"
 #import "CylinderEffectsViewController.h"
 #import "AppPickerViewController.h"
@@ -636,6 +637,16 @@ NSString * const kSettingsCarrierAliasEnabled = @"CarrierAliasEnabled";
 NSString * const kSettingsCarrierAliasRules = @"CarrierAliasRules";
 NSString * const kSettingsCylinderEnabled = @"CylinderEnabled";
 NSString * const kSettingsCylinderEffect = @"CylinderEffect";
+NSString * const kSettingsMotionEnabled = @"MotionEnabled";
+NSString * const kSettingsMotionRotation = @"MotionRotation";
+NSString * const kSettingsMotionScaling = @"MotionScaling";
+NSString * const kSettingsMotionSkew = @"MotionSkew";
+NSString * const kSettingsMotionFlip = @"MotionFlip";
+NSString * const kSettingsMotionJump = @"MotionJump";
+NSString * const kSettingsMotionTransparency = @"MotionTransparency";
+NSString * const kSettingsMotionVerticalWave = @"MotionVerticalWave";
+NSString * const kSettingsMotionHorizontalWave = @"MotionHorizontalWave";
+NSString * const kSettingsMotionSimultaneous = @"MotionSimultaneous";
 NSString * const kSettingsSwitcherAutoCloseBundles = @"SwitcherAutoCloseBundles";
 NSString * const kSettingsInstallRightAway = @"InstallRightAway";
 NSString * const kSettingsFastLockXLiteEnabled = @"FastLockXLiteEnabled";
@@ -1062,6 +1073,15 @@ static bool settings_stop_cylinder_registered(BOOL springboardWillDie)
     return cylinder_stop_in_session();
 }
 
+static bool settings_stop_motion_registered(BOOL springboardWillDie)
+{
+    if (springboardWillDie) {
+        motion_forget_remote_state();
+        return false;
+    }
+    return motion_stop_in_session();
+}
+
 // Bundle IDs from the setting: separated by commas, spaces or new lines.
 static NSArray<NSString *> *settings_autoclose_bundles(NSUserDefaults *d)
 {
@@ -1204,6 +1224,8 @@ static void settings_each_springboard_cleanup_entry(void (^block)(const Settings
         { kSettingsCarrierAliasEnabled, "Carrier Alias", NULL, settings_stop_carrieralias_registered, carrieralias_forget_remote_state, NULL, NO, NO },
         // BOTH NO: it runs in SpringBoard on its own.
         { kSettingsCylinderEnabled, "Cylinder", NULL, settings_stop_cylinder_registered, cylinder_forget_remote_state, NULL, NO, NO },
+        // BOTH NO: its icon animations run in SpringBoard on their own.
+        { kSettingsMotionEnabled, "Motion", NULL, settings_stop_motion_registered, motion_forget_remote_state, NULL, NO, NO },
         { kSettingsGravityLiteEnabled, "Gravity Lite", settings_request_gravitylite_stop, settings_stop_gravitylite_registered, gravitylite_forget_remote_state, NULL, YES, YES },
         { kSettingsThemerEnabled, "Themer", settings_request_themer_stop, settings_stop_themer_registered, themer_forget_remote_state, settings_themer_running, YES, YES },
         { kSettingsSnowBoardLiteEnabled, "SnowBoard Lite", NULL, settings_stop_themer_registered, themer_forget_remote_state, NULL, YES, YES },
@@ -1560,6 +1582,7 @@ static NSSet<NSString *> *settings_springboard_oneshot_keys(void)
             kSettingsSwitcherAutoCloseEnabled,
             kSettingsCarrierAliasEnabled,
             kSettingsCylinderEnabled,
+            kSettingsMotionEnabled,
             kSettingsDSDisableAppLibrary,
             kSettingsDSDisableIconFlyIn,
             kSettingsDSHideNewAppDots,
@@ -9416,6 +9439,43 @@ static bool settings_apply_cylinder(NSUserDefaults *d)
     return ok;
 }
 
+static BOOL settings_key_is_motion(NSString *key)
+{
+    return [key isEqualToString:kSettingsMotionEnabled] ||
+           [key isEqualToString:kSettingsMotionRotation] ||
+           [key isEqualToString:kSettingsMotionScaling] ||
+           [key isEqualToString:kSettingsMotionSkew] ||
+           [key isEqualToString:kSettingsMotionFlip] ||
+           [key isEqualToString:kSettingsMotionJump] ||
+           [key isEqualToString:kSettingsMotionTransparency] ||
+           [key isEqualToString:kSettingsMotionVerticalWave] ||
+           [key isEqualToString:kSettingsMotionHorizontalWave] ||
+           [key isEqualToString:kSettingsMotionSimultaneous];
+}
+
+static MotionConfig settings_motion_config(NSUserDefaults *d)
+{
+    MotionConfig config = {0};
+    config.rotation = [d boolForKey:kSettingsMotionRotation];
+    config.scaling = [d boolForKey:kSettingsMotionScaling];
+    config.skew = [d boolForKey:kSettingsMotionSkew];
+    config.flip = [d boolForKey:kSettingsMotionFlip];
+    config.jump = [d boolForKey:kSettingsMotionJump];
+    config.transparency = [d boolForKey:kSettingsMotionTransparency];
+    config.verticalWave = [d boolForKey:kSettingsMotionVerticalWave];
+    config.horizontalWave = [d boolForKey:kSettingsMotionHorizontalWave];
+    config.simultaneous = [d boolForKey:kSettingsMotionSimultaneous];
+    return config;
+}
+
+// It runs in SpringBoard on its own, so one apply is all there is to it.
+static bool settings_apply_motion(NSUserDefaults *d)
+{
+    bool ok = motion_apply_in_session(settings_motion_config(d));
+    settings_mark_tweak_applied(kSettingsMotionEnabled, ok && [d boolForKey:kSettingsMotionEnabled]);
+    return ok;
+}
+
 static BOOL settings_key_is_autoclose(NSString *key)
 {
     return [key isEqualToString:kSettingsSwitcherAutoCloseEnabled];
@@ -10053,6 +10113,23 @@ static void settings_schedule_live_apply_for_key(NSString *key)
         return;
     }
 
+    if (settings_key_is_motion(key)) {
+        // Off, or changed: not what SpringBoard has now.
+        settings_mark_tweak_applied(kSettingsMotionEnabled, NO);
+        settings_notify_package_queue_changed_async();
+        if (!g_springboard_rc_ready) return;
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            @synchronized (settings_rc_lock()) {
+                if (settings_cleanup_in_progress() || !g_springboard_rc_ready) return;
+                const BOOL on = [d boolForKey:kSettingsMotionEnabled];
+                bool ok = on ? settings_apply_motion(d) : motion_stop_in_session();
+                printf("[SETTINGS] live Motion %s result=%d\n", on ? "apply" : "stop", ok);
+            }
+            settings_notify_package_queue_changed_async();
+        });
+        return;
+    }
+
     if (settings_key_is_carrieralias(key)) {
         if ([d boolForKey:kSettingsCarrierAliasEnabled] && g_springboard_rc_ready) {
             dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -10653,6 +10730,16 @@ void settings_register_defaults(void)
         kSettingsCarrierAliasRules: @[],
         kSettingsCylinderEnabled: @NO,
         kSettingsCylinderEffect: @"Cube",
+        kSettingsMotionEnabled: @NO,
+        kSettingsMotionRotation: @YES,
+        kSettingsMotionScaling: @YES,
+        kSettingsMotionSkew: @NO,
+        kSettingsMotionFlip: @NO,
+        kSettingsMotionJump: @YES,
+        kSettingsMotionTransparency: @NO,
+        kSettingsMotionVerticalWave: @NO,
+        kSettingsMotionHorizontalWave: @NO,
+        kSettingsMotionSimultaneous: @NO,
         kSettingsSwitcherAutoCloseBundles: @"",
         kSettingsInstallRightAway: @YES,
 
@@ -10891,6 +10978,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             BOOL runAutoClose = settings_enabled_tweak_should_run(d, kSettingsSwitcherAutoCloseEnabled, springBoardPendingOnly);
             BOOL runCarrierAlias = settings_enabled_tweak_should_run(d, kSettingsCarrierAliasEnabled, springBoardPendingOnly);
             BOOL runCylinder = settings_enabled_tweak_should_run(d, kSettingsCylinderEnabled, springBoardPendingOnly);
+            BOOL runMotion = settings_enabled_tweak_should_run(d, kSettingsMotionEnabled, springBoardPendingOnly);
             BOOL runThemer = settings_enabled_tweak_should_run(d, kSettingsThemerEnabled, springBoardPendingOnly);
             BOOL runSnowBoardLite = settings_enabled_tweak_should_run(d, kSettingsSnowBoardLiteEnabled, springBoardPendingOnly);
             BOOL runLiveWP = settings_enabled_tweak_should_run(d, kSettingsLiveWPEnabled, springBoardPendingOnly);
@@ -10934,7 +11022,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 forceSpringBoardRefresh = NO;
                 if (runCarPlaySiri) resetPowercuff = NO;
             }
-            BOOL needsSpringBoardWork = runSBTools || runSBC || runDarkTweaks || runStatBar || runNSBar || runNiceBarLite || runAxonLite || runGravityLite || runLayoutExtras || restoreLayoutExtras || runAppSwitcherGrid || runFloatingDock || runLockedPreviews || relockPreviews || runAutoClose || runCylinder || runCarrierAlias || runThemer || runSnowBoardLite || runLiveWP || runStageStrip || runFastLockXLite || runQuickLoader || runRepoTweaks || cleanupDisabledSpringBoardTweaks || undoDarkTweaks;
+            BOOL needsSpringBoardWork = runSBTools || runSBC || runDarkTweaks || runStatBar || runNSBar || runNiceBarLite || runAxonLite || runGravityLite || runLayoutExtras || restoreLayoutExtras || runAppSwitcherGrid || runFloatingDock || runLockedPreviews || relockPreviews || runAutoClose || runCylinder || runMotion || runCarrierAlias || runThemer || runSnowBoardLite || runLiveWP || runStageStrip || runFastLockXLite || runQuickLoader || runRepoTweaks || cleanupDisabledSpringBoardTweaks || undoDarkTweaks;
             BOOL needsSpringBoard = needsSpringBoardWork || forceSpringBoardRefresh;
             if (oneConnection && needsSpringBoard && (runPowercuff || resetPowercuff)) {
                 runPowercuff = NO;
@@ -10975,6 +11063,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             if (runAutoClose) total++;
             if (runCarrierAlias) total++;
             if (runCylinder) total++;
+            if (runMotion) total++;
             if (runStageStrip) total++;
             if (runFastLockXLite) total++;
             if (runQuickLoader) total++;
@@ -10999,6 +11088,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             if (runAutoClose) [enabledTweaks addObject:@"switcher-autoclose"];
             if (runCarrierAlias) [enabledTweaks addObject:@"carrier-alias"];
             if (runCylinder) [enabledTweaks addObject:@"cylinder"];
+            if (runMotion) [enabledTweaks addObject:@"motion"];
             if (runGravityLite) [enabledTweaks addObject:[NSString stringWithFormat:@"gravity(%ld%%)", (long)[d integerForKey:kSettingsGravityLiteMagnitudePct]]];
             if (runCarPlaySiri) [enabledTweaks addObject:@"carplay-without-siri"];
             if (runPowercuff) [enabledTweaks addObject:[NSString stringWithFormat:@"power(%@)", [d stringForKey:kSettingsPowercuffLevel] ?: @"nominal"]];
@@ -11905,6 +11995,13 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                         bool ok = settings_apply_cylinder(d);
                         printf("[SETTINGS] Cylinder result=%d\n", ok);
                         if (!ok) [runWarnings addObject:@"Cylinder"];
+                    }
+
+                    if (runMotion) {
+                        settings_progress(&step, total, "Animating home screen icons");
+                        bool ok = settings_apply_motion(d);
+                        printf("[SETTINGS] Motion result=%d\n", ok);
+                        if (!ok) [runWarnings addObject:@"Motion"];
                     }
 
                     if ((sessionLost = settings_run_session_lost_locked())) {
@@ -17969,6 +18066,21 @@ static const NSInteger kPasscodePreviewRow = 1;
     ];
 }
 
+- (NSArray<NSDictionary *> *)motionRows
+{
+    return @[
+        @{ @"kind": @"toggle", @"title": @"Rotation",        @"key": kSettingsMotionRotation },
+        @{ @"kind": @"toggle", @"title": @"Scaling",         @"key": kSettingsMotionScaling },
+        @{ @"kind": @"toggle", @"title": @"Skew",            @"key": kSettingsMotionSkew },
+        @{ @"kind": @"toggle", @"title": @"Flip",            @"key": kSettingsMotionFlip },
+        @{ @"kind": @"toggle", @"title": @"Jump",            @"key": kSettingsMotionJump },
+        @{ @"kind": @"toggle", @"title": @"Transparency",    @"key": kSettingsMotionTransparency },
+        @{ @"kind": @"toggle", @"title": @"Vertical Wave",   @"key": kSettingsMotionVerticalWave },
+        @{ @"kind": @"toggle", @"title": @"Horizontal Wave", @"key": kSettingsMotionHorizontalWave },
+        @{ @"kind": @"toggle", @"title": @"Simultaneous",    @"key": kSettingsMotionSimultaneous },
+    ];
+}
+
 - (void)presentCylinderPicker
 {
     __weak typeof(self) weakSelf = self;
@@ -18202,6 +18314,7 @@ static const NSInteger kPasscodePreviewRow = 1;
         case SectionSwitcherAutoClose: return self.switcherAutoCloseRows;
         case SectionCarrierAlias: return self.carrierAliasRows;
         case SectionCylinder: return self.cylinderRows;
+        case SectionMotion: return self.motionRows;
         case SectionLiveWP: return self.liveWPRows;
         case SectionQuickLoader: return self.quickLoaderRows;
         case SectionRepoTweaks: return self.repoTweaksRows;
@@ -18233,6 +18346,7 @@ static const NSInteger kPasscodePreviewRow = 1;
         @{ @"title": @"Auto-Close Switcher Cards", @"icon": @"rectangle.stack.badge.minus",  @"color": [UIColor systemRedColor],    @"section": @(SectionSwitcherAutoClose) },
         @{ @"title": @"Carrier Alias",      @"icon": @"simcard.2",                           @"color": [UIColor systemGreenColor],  @"section": @(SectionCarrierAlias) },
         @{ @"title": @"Cylinder",           @"icon": @"cube.transparent",                    @"color": [UIColor systemIndigoColor], @"section": @(SectionCylinder) },
+        @{ @"title": @"Motion",             @"icon": @"waveform.path.ecg",                   @"color": [UIColor systemPinkColor],   @"section": @(SectionMotion) },
         @{ @"title": @"Location Simulator", @"icon": @"location.fill",                       @"color": [UIColor systemGreenColor],  @"section": @(SectionLocationSim) },
         @{ @"title": @"SnowBoard Lite",     @"icon": @"square.stack.3d.up.fill",             @"color": [UIColor systemCyanColor],   @"section": @(SectionSnowBoardLite) },
         @{ @"title": @"LiveWP",             @"icon": @"play.rectangle.fill",                 @"color": [UIColor systemPurpleColor], @"section": @(SectionLiveWP) },
@@ -18556,6 +18670,11 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
     if (s == SectionCylinder) {
         return @"Pages move in 3D while you swipe between them.\n\n"
                @"Run Cyanide after choosing, and keep it open with the screen on until the run finishes. New icons and pages get the effect too; run it again after moving many icons, adding widgets or changing the size of the home screen grid. A respring removes it until the next run.";
+    }
+    if (s == SectionMotion) {
+        return @"Home screen icons move continuously: rotation, scaling, skew, flip, jump, transparency and vertical or horizontal waves.\n\n"
+               @"With Simultaneous off, icons take turns through the selected animations; turn it on to play them all on every icon together. The waves always play in addition to the selected animations.\n\n"
+               @"Run Cyanide after choosing, and keep it open with the screen on until the run finishes. New icons and pages get the animations too. A respring removes them until the next run.";
     }
     if (s == SectionCarrierAlias) {
         return @"Shows your own names for your carriers. A name follows the carrier, not the SIM slot, so it stays right when eSIMs trade places. "

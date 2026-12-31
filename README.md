@@ -71,6 +71,7 @@ in **OTA Updates** was tested on an iPhone 11 Pro with 27.2.1.
 | **Disable Icon Fly-In** | Skip the icon spring animation |
 | **Carrier Alias** | Your own names for your carriers, on one or two lines; only the label changes |
 | **Cylinder** | All 62 of Cylinder's page effects and nine more, played as you swipe between home screen pages |
+| **Motion** | Continuous Home Screen icon animations: rotation, scaling, skew, flip, jump, transparency and waves |
 | **Hide New App Dots** | No blue dot next to new or updated apps |
 | **Hide Dock Background** | No glass or blur behind the Dock icons |
 | **Hide Page Dots** | No page dots on the Home Screen; the Search button stays |
