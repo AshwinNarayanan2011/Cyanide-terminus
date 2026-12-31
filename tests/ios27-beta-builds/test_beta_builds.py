@@ -59,4 +59,10 @@ for needle in ("KRWDuoRemoteCallTarget24A5390fA15",
                "offsets.proc_name = 0x55c;"):
     assert needle in offsets, needle
 assert "iphone14,6-24A5390f" in (ROOT / "tools/terminus/device_profiles/allproc-anchors.json").read_text()
+# The 24A5390f ANE helper starts with PACIBSP; BTI-only scanning crossed into
+# the previous function and made its caller ambiguous.
+kaslr = (CY / "terminus/sources/kaslr/kernel_layout.c").read_text()
+assert "instruction == 0xd503245fu || instruction == 0xd503237fu" in kaslr
+assert "KRWIsFunctionStartWord(KRWCodeWord(code, offset))" in kaslr
+assert "KRWCodeWord(code, offset) == 0xd503245fu) break" not in kaslr
 print("ios beta builds ok")

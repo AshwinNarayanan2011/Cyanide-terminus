@@ -415,12 +415,18 @@ static bool KRWBranchTarget(uint64_t pc, uint32_t instruction,
     return true;
 }
 
+static bool KRWIsFunctionStartWord(uint32_t instruction)
+{
+    // arm64e functions may begin with either a BTI landing pad or PACIBSP.
+    return instruction == 0xd503245fu || instruction == 0xd503237fu;
+}
+
 static bool KRWFindFunctionStart(const uint8_t *code, size_t length,
                                  size_t offset, size_t *start)
 {
     if (offset >= length || (offset & 3u)) return false;
     for (;;) {
-        if (KRWCodeWord(code, offset) == 0xd503245fu) {
+        if (KRWIsFunctionStartWord(KRWCodeWord(code, offset))) {
             *start = offset;
             return true;
         }
@@ -792,7 +798,7 @@ static int KRWFindANEGeometry(const KRWReader *reader,
     for (size_t offset = immediateCaller;
          offset + 4 <= length; offset += 4) {
         if (offset != immediateCaller &&
-            KRWCodeWord(code, offset) == 0xd503245fu) break;
+            KRWIsFunctionStartWord(KRWCodeWord(code, offset))) break;
         uint64_t target = 0;
         if (KRWBranchTarget(text->vmaddr + offset,
                             KRWCodeWord(code, offset), &target) &&
