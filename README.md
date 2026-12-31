@@ -2,6 +2,8 @@
 
 **Selected iPhones on iOS 27.0 – 27.2.1, through the Terminus ANE primitive.** Each model and build needs its own offsets, so only the ones listed here work.
 
+> **iPhone SE 3 support added:** `iPhone14,6` on iOS 27.0 beta 4 (`24A5390f`) is now supported and runtime-validated in this repo — kernel read/write, repeated RemoteCall sessions, and tweaks work. Download the [Cyanide 2.0.10 IPA](https://github.com/AshwinNarayanan2011/Cyanide-terminus/releases/tag/se3-24a5390f-v2.0.10).
+
 | | |
 | --- | --- |
 | 🧪 Terminus (beta) | Tweaks confirmed with Beta 5, 6 or 7: iPhone 11 Pro on **27.2.1**; iPhone 12, 12 mini, 12 Pro and 12 Pro Max on **27.0.1**; iPhone 13 on **27.0**; iPhone 13 Pro Max on **27.0.1**; iPhone 14 on **27.0.1**; iPhone 15 Pro on **27.2.1**; iPhone 15 Pro Max on **27.0.1**, **27.2** and **27.2.1**; iPhone 16 and 16 Pro on **27.2.1**; iPhone 16 Pro Max on **27.0.1** and **27.2.1**; iPhone 17 on **27.0**; iPhone 17 Pro on **27.0** and **27.2.1**; iPhone 17 Pro Max on **27.0** and **27.0.1**; iPhone Air on **27.0** and **27.0.1**; iPhone 18 Pro on **27.0.1** and **27.2.1**; iPhone 18 Pro Max on **27.0.1**, **27.2** and **27.2.1**; iPad Air 5 (`iPad13,17`) on **27.0** and **27.0.1**; see [Beta 8](https://github.com/kolbicz/Cyanide-terminus/releases/tag/beta-8). The rows below may still list some of these as untested |
