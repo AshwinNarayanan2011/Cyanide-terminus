@@ -86,6 +86,62 @@ assert transport.count("operation == KRWModelOperationZero\n        ? KRWLoadRet
 assert transport.count("operation == KRWModelOperationZero\n                    ? KRWLoadRetryLimit * 4 : KRWLoadRetryLimit") == 1
 assert "stopAfterObservedRead ||\n            operation == KRWModelOperationZero" in transport
 assert "error:stopAfterObservedRead\n                                             ? error : nil" in transport
+# Repeated RemoteCall sessions: a prior guard or a real SpringBoard guard can
+# leave mach_exc_info populated (os_reason/type/code), making the old strict
+# monotonic snapshot check fail on the next run even though the socket carrier
+# writes those qwords exactly. Exact carriers must accept stale non-monotonic
+# snapshots and restore quiescent zeros (XNU refuses a new guard while
+# mach_exc_info.code is nonzero); max-store carriers stay fail-closed and keep
+# exact restore values.
+duo = (CY / "terminus/sources/krw/duo_milestone.m").read_text()
+assert "static BOOL RCGuardPrepareSnapshot(" in duo
+assert duo.count("RCGuardPrepareSnapshot(") == 3
+assert duo.count(".restoreValue = { restoreMachInfo, restoreCode }") == 2
+assert duo.count("RCWrite64(machInfoAddress, restoreMachInfo, NULL,") == 2
+assert duo.count("RCWrite64(codeAddress, restoreCode, NULL,") == 2
+guard = duo[duo.index("static BOOL RCGuardPrepareSnapshot("):]
+guard = guard[:guard.index("\n}\n") + 3]
+assert "if (!monotonic && !exactWrites) return NO;" in guard
+assert "exactWrites ? 0 : originalMachInfo" in guard
+assert "exactWrites ? 0 : originalCode" in guard
+GUARD_HARNESS = r'''
+#include <stdint.h>
+typedef unsigned char BOOL;
+#define YES 1
+#define NO 0
+HELPER
+int main(void) {
+    uint64_t info = 7, code = 9;
+    BOOL mono = NO;
+    if (!RCGuardPrepareSnapshot(NO, 0, 0, 23, UINT64_C(0x600000010000f503),
+                                &info, &code, &mono) ||
+        !mono || info != 0 || code != 0) return 1;
+    info = 7; code = 9;
+    if (RCGuardPrepareSnapshot(NO, UINT64_C(0x0000000c00000017),
+                               UINT64_C(0x6000000200000000), 23,
+                               UINT64_C(0x600000010000f503),
+                               &info, &code, &mono) ||
+        mono) return 2;
+    info = 7; code = 9;
+    if (!RCGuardPrepareSnapshot(YES, UINT64_C(0x0000000c00000017),
+                                UINT64_C(0x6000000200000000), 23,
+                                UINT64_C(0x600000010000f503),
+                                &info, &code, &mono) ||
+        mono || info != 0 || code != 0) return 3;
+    info = 7; code = 9;
+    if (!RCGuardPrepareSnapshot(YES, 1, 2, 23,
+                                UINT64_C(0x600000010000f503),
+                                &info, &code, &mono) ||
+        !mono || info != 0 || code != 0) return 4;
+    return 0;
+}
+'''
+with tempfile.TemporaryDirectory() as guard_tmp:
+    guard_src = pathlib.Path(guard_tmp, "guard.c")
+    guard_src.write_text(GUARD_HARNESS.replace("HELPER", guard))
+    subprocess.run(["clang", "-Wall", "-Werror", str(guard_src),
+                    "-o", f"{guard_tmp}/guard"], check=True)
+    subprocess.run([f"{guard_tmp}/guard"], check=True)
 profile = (ROOT / "tools/terminus/device_profiles/iphone14,6-24a5390f.json").read_text()
 assert '"runtime_validated": false' in profile
 print("ios beta builds ok")
