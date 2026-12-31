@@ -148,5 +148,5 @@ with tempfile.TemporaryDirectory() as guard_tmp:
                     "-o", f"{guard_tmp}/guard"], check=True)
     subprocess.run([f"{guard_tmp}/guard"], check=True)
 profile = (ROOT / "tools/terminus/device_profiles/iphone14,6-24a5390f.json").read_text()
-assert '"runtime_validated": false' in profile
+assert '"runtime_validated": true' in profile
 print("ios beta builds ok")

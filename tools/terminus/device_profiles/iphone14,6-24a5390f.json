@@ -118,10 +118,10 @@
   "imported_from": "Ping-2o/ios-offsets-db",
   "kernel_sha256": "c4271683d8a4dcecbaa7a734f7fa5f5246aacf622ecc1f4dc4caae1feb13cbd7",
   "machine": "iPhone14,6",
-  "runtime_validated": false,
+  "runtime_validated": true,
   "schema": 1,
   "source": "unknown source; imported from profiles/terminus/device_profiles/iphone14,6-24a5390f.json",
-  "status": "candidate imported from Ping-2o/ios-offsets-db (MIT): derived by its CI pipeline; user reports RemoteCall/tweaks work on iPhone SE 3 (iPhone14,6) / 24A5390f with Ping-2o/lara-f2, not yet run with Cyanide",
+  "status": "runtime validated in Cyanide on iPhone SE 3 (iPhone14,6) / 24A5390f: kernel R/W, repeated RemoteCall/tweak runs work",
   "template_catalog": {
     "read_h12_template": {
       "sha256": "d877368e572f5f2fb95f4a4597ad199b2cae84e4f7d574418e3272fc045bd20b",
