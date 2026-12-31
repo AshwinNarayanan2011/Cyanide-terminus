@@ -96,7 +96,12 @@ assert "error:stopAfterObservedRead\n                                           
 duo = (CY / "terminus/sources/krw/duo_milestone.m").read_text()
 assert "static BOOL RCGuardPrepareSnapshot(" in duo
 assert duo.count("RCGuardPrepareSnapshot(") == 3
-assert duo.count(".restoreValue = { restoreMachInfo, restoreCode }") == 2
+postwakes = duo.split("RCDuoTROPostWakePlan postWake = {")[1:]
+assert len(postwakes) == 2
+for plan in postwakes:
+    plan = plan[:plan.index("};") + 2]
+    assert ".restoreValue = {" in plan
+    assert "restoreMachInfo" in plan and "restoreCode" in plan
 assert duo.count("RCWrite64(machInfoAddress, restoreMachInfo, NULL,") == 2
 assert duo.count("RCWrite64(codeAddress, restoreCode, NULL,") == 2
 guard = duo[duo.index("static BOOL RCGuardPrepareSnapshot("):]
