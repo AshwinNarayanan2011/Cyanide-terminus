@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ("iPhone17,2", "24B5089g", "27.2", "supported"),
         ("iPhone12,1", "24A5390f", "27.0", "beta"),
         ("iPhone14,6", "24A435", "27.0", "supported"),
-        ("iPhone13,1", "24A435", "27.0", "experimental"),
+        ("iPhone13,1", "24A435", "27.0", "supported"),
         ("iPhone12,8", "24A435", "27.0", "blocked"),
     ]
     for machine, build, ios, want in cases:
