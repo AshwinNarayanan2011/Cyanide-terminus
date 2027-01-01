@@ -99,4 +99,17 @@ print("ok  " if ok else "FAIL", f"{len(final_profiles)} non-beta profiles appear
 if not ok:
     print("missing", missing[:10], "matrix rows", len(matrix_pairs))
 bad += not ok
+
+# Beta builds are admitted as file-tools-only; the matrix must not call them
+# blocked for lack of a profile (they have one). SE 3 on 24A5390f has an exact
+# RemoteCall target, so it is Supported while the other phones stay file-tools.
+lines = matrix.splitlines()
+ok = "Blocked: beta without profile" not in matrix and any(
+    line.startswith("| `24A5390f` | Supported |") and "iPhone SE (3rd generation)" in line
+    for line in lines) and any(
+    line.startswith("| `24A5390f` | Beta: file tools |") and "iPhone 11" in line and
+    "iPhone SE (3rd generation)" not in line
+    for line in lines)
+print("ok  " if ok else "FAIL", "24A5390f is Supported for SE 3 and beta file tools for other phones")
+bad += not ok
 sys.exit(bool(bad))

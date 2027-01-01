@@ -1,0 +1,70 @@
+name: Build Cyanide Beta 12 for iPhone SE 3 (24A5390f)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - beta-12-se3
+
+jobs:
+  build:
+    name: Build unsigned IPA (macOS)
+    # Intel runner: arm64 macos-latest has long capacity queues; the project
+    # builds with Xcode 26.6 and cross-compiles arm64e.
+    runs-on: macos-26-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6'
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Make build scripts executable
+        run: chmod +x ./build.sh ./scripts/*.sh
+
+      - name: Build unsigned Release IPA (arm64e)
+        run: ./build.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cyanide-beta12-24A5390f-unsigned
+          path: build/Cyanide-*.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+  macos-checks:
+    name: Run macOS layout and profile checks
+    runs-on: macos-26-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.6'
+
+      - name: Run checks
+        run: |
+          status=0
+          for t in \
+            tests/ios27-beta-builds/test_beta_builds.py \
+            tests/ios27-layouts/test_layouts.py \
+            tests/terminus-triage/test_triage.py \
+            tests/terminus-profiles/test_profiles.py \
+            tests/allowlist-rows/test_allowlist_rows.py \
+            tests/dynamic-file-tools/test_dynamic_file_tools.py \
+            tests/beta12-fixes/test_beta12_fixes.py \
+            tests/pr357-m5-beta/test_pr357_m5_beta.py \
+            tests/ios27-self-proc/test_allproc_anchors.py \
+            tests/full-matrix-coverage/test_full_matrix_coverage.py; do
+            echo "=== $t"
+            python3 "$t" || status=1
+          done
+          exit $status

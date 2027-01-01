@@ -51,4 +51,21 @@ backend_all = (CY / "kexploit/terminus_backend.m").read_text()
 assert "if (terminus_backend_file_tools_only())\n        return TerminusSupportBetaFilesOnly;" in backend_all
 assert "beta: files only" in (CY / "kexploit/terminus_prober.m").read_text()
 assert "This iOS beta gives kernel access" in (CY / "SystemInfoViewController.m").read_text()
+# iPhone SE 3 on 24A5390f is the beta exception with an exact A15 RemoteCall target
+# and exact kernelcache globals from Ping-2o/ios-offsets-db.
+assert ('if ([build isEqualToString:@"24A5390f"] &&\n'
+        '        [machine isEqualToString:@"iPhone14,6"]) {\n'
+        '        return true;') in backend_all
+for anchor in ("0xfffffff00adc8780", "0xfffffff007c51ff0"):
+    assert anchor in body(backend, "static uint64_t TerminusAllprocStatic(const char *identifier)\n{") + \
+                     body(backend, "static uint64_t TerminusKernprocGlobalStatic(const char *identifier)\n{")
+offsets = (CY / "terminus/sources/krw/offsets_24a94425.h").read_text()
+for needle in ("KRWDuoRemoteCallTarget24A5390fA15",
+               'KRWDuoSystemValueEquals("hw.machine", "iPhone14,6") &&\n'
+               '                   KRWDuoSystemValueEquals("kern.osversion", "24A5390f")',
+               "offsets.allproc = UINT64_C(0xfffffff00adc8780);",
+               "offsets.pid_hash_descriptor = UINT64_C(0xfffffff00ae0a448);",
+               "offsets.proc_name = 0x55c;"):
+    assert needle in offsets, needle
+assert "iphone14,6-24A5390f" in (ROOT / "tools/terminus/device_profiles/allproc-anchors.json").read_text()
 print("ios beta builds ok")

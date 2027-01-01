@@ -229,6 +229,7 @@ int main(int argc, char **argv) {
             self.assertEqual(state("iPhone11,8", "24A5390f", "27.0"), "blocked")
             self.assertEqual(state("iPhone12,3", "24A435", "27.0"), "files_only")
             self.assertEqual(state("iPhone14,2", "24B156", "27.2.1"), "full")
+            self.assertEqual(state("iPhone14,6", "24A5390f", "27.0"), "full")
             self.assertEqual(state("iPad17,3", "24A5390f", "27.0"), "full")
 
     def test_generators_and_source_wiring(self):

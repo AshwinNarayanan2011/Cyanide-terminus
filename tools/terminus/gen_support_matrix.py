@@ -318,7 +318,8 @@ def render(rows, exe):
     if betas:
         out.append("### iOS 27 betas")
         out.append("")
-        out.append("Kernel access and tools that change files only; tweaks don't work there.")
+        out.append("Kernel access and tools that change files only; tweaks don't work there, "
+                   "except on rows listed as Supported.")
         out.append("")
         out.append("| Build | Status | Devices |")
         out.append("| --- | --- | --- |")

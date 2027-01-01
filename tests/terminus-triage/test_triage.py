@@ -24,6 +24,14 @@ with tempfile.TemporaryDirectory() as tmp:
         ("iPad14,5", "24A446", "27.0.1", "experimental"),
         ("iPad16,1", "24B156", "27.2.1", "experimental"),
         ("iPad17,1", "24B156", "27.2.1", "experimental"),
+        # Betas and the 27.0 RC must be gated with the version a device reports,
+        # not with the "27.0 RC" label or a made-up 27.x.
+        ("iPhone14,6", "24A5390f", "27.0", "supported"),
+        ("iPhone17,2", "24B5089g", "27.2", "supported"),
+        ("iPhone12,1", "24A5390f", "27.0", "beta"),
+        ("iPhone14,6", "24A435", "27.0", "supported"),
+        ("iPhone13,1", "24A435", "27.0", "experimental"),
+        ("iPhone12,8", "24A435", "27.0", "blocked"),
     ]
     for machine, build, ios, want in cases:
         issue = {"title": "[Device] test", "body": f"hw.machine : {machine}\nios : {ios} ({build})",
